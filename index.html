@@ -60,6 +60,14 @@
     .vinyl-spin-fast {
       animation: spinVinyl 0.45s linear infinite;
     }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 selection:bg-p4kred selection:text-white">
+
+  <!-- Sticky Top Editorial Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/10 px-4 py-3">
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-lg bg-p4kred flex items-center justify-center font-serif font-bold text-white text-lg tracking-tighter shadow-md shadow-p4kred/25 shrink-0">
             P4K
@@ -77,7 +85,7 @@
               </button>
             </div>
             <p id="headerSubtitleText" class="text-[11px] text-gray-400 tracking-wide uppercase font-medium mt-0.5 truncate">
-              Metrolist &amp; YTM Pocket Launcher
+              100 Albums • Metrolist Launcher
             </p>
           </div>
         </div>
@@ -119,7 +127,7 @@
   <!-- Main Content Container -->
   <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-3">
 
-    <!-- VIEW 1: BROWSE 100 -->
+    <!-- VIEW 1: BROWSE LIST -->
     <section id="viewBrowse" class="space-y-3">
       <!-- Search Input & Sort -->
       <div class="flex gap-2">
@@ -249,7 +257,7 @@
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-        <span class="text-[11px]">Browse 100</span>
+        <span class="text-[11px]">Browse List</span>
       </button>
 
       <button data-nav="randomizer" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-white font-medium transition">
@@ -347,7 +355,7 @@
         </div>
         <div class="flex gap-2">
           <button id="cacheAllArtBtn" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
-            Cache All 100 Covers
+            Cache All Covers
           </button>
           <button id="clearArtCacheBtn" class="py-2 px-3 rounded-xl bg-slatecard hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300 transition">
             Reset Art
@@ -360,7 +368,7 @@
         <div>
           <div class="text-sm font-semibold text-white">Backup &amp; Restore Progress</div>
           <p class="text-[11px] text-gray-400 mt-0.5">
-            Your checkmarks, stars, and notes live locally on your phone. Copy or download your JSON backup anytime.
+            Your checkmarks, stars, imported lists, and notes live locally on your phone. Copy or download your JSON backup anytime.
           </p>
         </div>
 
@@ -401,12 +409,12 @@
 
         <div class="bg-obsidian border border-white/10 rounded-xl p-3.5">
           <div class="font-bold text-white text-sm mb-1">2. Drop This HTML File on Your Phone</div>
-          <p>Save this single <code class="text-emerald-400">pitchfork-indie-100.html</code> file to your phone's <strong>Downloads</strong> folder (via Google Drive, USB, or Quick Share). Open it in Chrome/Brave and tap <strong>⋮ → Add to Home screen</strong> for an instant offline app icon.</p>
+          <p>Save this single <code class="text-emerald-400">pitchfork-indie-100.html</code> file to your phone's <strong>Downloads</strong> folder (via Google Drive, USB, or Quick Share). Open it in Firefox and tap <strong>⋮ → Add to Home screen</strong> for an instant offline app icon.</p>
         </div>
 
         <div class="bg-obsidian border border-white/10 rounded-xl p-3.5">
           <div class="font-bold text-white text-sm mb-1">3. Free Cloud Hosting (Optional)</div>
-          <p>Want to access it via URL? Drag-and-drop this single HTML file onto <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong> in 10 seconds to get a permanent HTTPS link you can install as a full-screen PWA.</p>
+          <p>Want to access it via URL? Upload this single HTML file as <code class="text-emerald-400">index.html</code> to <strong>GitHub Pages</strong> or <strong>Netlify Drop</strong> to get a permanent HTTPS link you can install from Chrome.</p>
         </div>
       </div>
 
@@ -478,6 +486,113 @@
 
   <script>
     /**
+     * Pitchfork's 100 Best Indie Rock Albums of All Time
+     * Structured offline dataset (#1 to #100)
+     */
+    const ALBUMS = [
+      { rank: 1, artist: "Pavement", title: "Crooked Rain, Crooked Rain", year: 1994, tag: "Slacker Rock • Matador", note: "Wry, sun-bleached perfection—where loose-limbed guitar hooks meet surrealist wit." },
+      { rank: 2, artist: "Liz Phair", title: "Exile in Guyville", year: 1993, tag: "Indie Rock • Matador", note: "A song-by-song rebuttal to Exile on Main St. with razor-sharp candor and lo-fi bite." },
+      { rank: 3, artist: "Sonic Youth", title: "Daydream Nation", year: 1988, tag: "Noise Rock • Enigma", note: "Twin-guitar alt-tunings stretched into sprawling, hypnotic downtown New York symphonies." },
+      { rank: 4, artist: "Elliott Smith", title: "Either/Or", year: 1997, tag: "Chamber Folk • Kill Rock Stars", note: "Whispered double-tracked harmonies and intricate acoustic fingerpicking full of quiet devastation." },
+      { rank: 5, artist: "Neutral Milk Hotel", title: "In the Aeroplane Over the Sea", year: 1998, tag: "Psych-Folk • Merge", note: "Fuzzed-out horns, singing saws, and Jeff Mangum's cathartic, surrealist fever dream." },
+      { rank: 6, artist: "Silver Jews", title: "American Water", year: 1998, tag: "Alt-Country • Drag City", note: "David Berman's aphoristic poetry backed by Stephen Malkmus's effortless, dusty guitar leads." },
+      { rank: 7, artist: "Destroyer", title: "Kaputt", year: 2011, tag: "Sophisti-Pop • Merge", note: "Dan Bejar trades indie-rock skronk for plush '80s saxophone, flutes, and late-night noir." },
+      { rank: 8, artist: "Yo La Tengo", title: "Painful", year: 1993, tag: "Noise Pop • Matador", note: "The Hoboken trio's breakthrough into feedback-drenched beauty and hypnotic organ drones." },
+      { rank: 9, artist: "Sleater-Kinney", title: "Dig Me Out", year: 1997, tag: "Riot Grrrl • Kill Rock Stars", note: "Interlocking dual guitars and Janet Weiss's thunderous drums powering pure punk urgency." },
+      { rank: 10, artist: "Cindy Lee", title: "Diamond Jubilee", year: 2024, tag: "Hypnagogic Pop • Realistik", note: "A two-hour phantom radio broadcast of '60s girl-group ghosts and warped guitar shimmer." },
+      { rank: 11, artist: "Broken Social Scene", title: "You Forgot It in People", year: 2002, tag: "Baroque Indie • Arts & Crafts", note: "Maximalist Toronto collective magic bursting with brass, strings, and euphoric crescendos." },
+      { rank: 12, artist: "Modest Mouse", title: "The Lonesome Crowded West", year: 1997, tag: "Indie Rock • Up", note: "Jagged, sprawling Pacific Northwest road-trip anxiety fueled by bent strings and barked hooks." },
+      { rank: 13, artist: "Cat Power", title: "Moon Pix", year: 1998, tag: "Slowcore • Matador", note: "Recorded in Melbourne with Dirty Three's rhythm section, dripping with haunted Southern gothic soul." },
+      { rank: 14, artist: "Guided by Voices", title: "Bee Thousand", year: 1994, tag: "Lo-Fi • Scat", note: "Twenty British Invasion-obsessed four-track fragments stitched into a basement-tape masterwork." },
+      { rank: 15, artist: "Wilco", title: "Yankee Hotel Foxtrot", year: 2002, tag: "Art Rock • Nonesuch", note: "Deconstructed Americana colliding with Jim O'Rourke's static, tape loops, and radio transmissions." },
+      { rank: 16, artist: "The Strokes", title: "Is This It", year: 2001, tag: "Garage Revival • RCA", note: "Tight, cigarette-burned Manhattan post-punk that reset the trajectory of 2000s guitar music." },
+      { rank: 17, artist: "Pixies", title: "Doolittle", year: 1989, tag: "Alt-Rock • 4AD", note: "Loud-quiet-loud dynamics, surreal biblical violence, and surf-bass hooks perfected." },
+      { rank: 18, artist: "Belle and Sebastian", title: "If You're Feeling Sinister", year: 1996, tag: "Chamber Pop • Jeepster", note: "Literate, witty Glasgow character studies wrapped in delicate strings, trumpet, and acoustic strum." },
+      { rank: 19, artist: "Mitski", title: "Bury Me at Makeout Creek", year: 2014, tag: "Indie Punk • Double Double Whammy", note: "Raw, distorted guitar catharsis capturing yearning, alienation, and razor-sharp emotional clarity." },
+      { rank: 20, artist: "LCD Soundsystem", title: "Sound of Silver", year: 2007, tag: "Dance-Punk • DFA", note: "Analog synth euphoria and cowbell grooves paired with poignant reflections on aging and friendship." },
+      { rank: 21, artist: "Interpol", title: "Turn On the Bright Lights", year: 2002, tag: "Post-Punk • Matador", note: "Chiseled basslines, tremolo guitars, and nocturnal New York romanticism." },
+      { rank: 22, artist: "Bikini Kill", title: "The Singles", year: 1998, tag: "Riot Grrrl • Kill Rock Stars", note: "Incendiary feminist punk anthems that permanently reshaped independent music culture." },
+      { rank: 23, artist: "Big Thief", title: "Dragon New Warm Mountain I Believe in You", year: 2022, tag: "Folk Rock • 4AD", note: "A sprawling 20-song double album spanning country-fiddle warmth, trip-hop beats, and raw rock." },
+      { rank: 24, artist: "The Magnetic Fields", title: "69 Love Songs", year: 1999, tag: "Synth-Pop / Folk • Merge", note: "Stephin Merritt's encyclopedic, genre-hopping tour de force through every angle of romance." },
+      { rank: 25, artist: "PJ Harvey", title: "Rid of Me", year: 1993, tag: "Alt-Rock • Island", note: "Steve Albini-engineered ferocity—visceral, coiled blues-punk that erupts without warning." },
+      { rank: 26, artist: "Built to Spill", title: "Perfect From Now On", year: 1997, tag: "Indie Rock • Warner Bros.", note: "Six-to-eight-minute guitar odysseys layering crystalline melodies over existential lyrics." },
+      { rank: 27, artist: "Sufjan Stevens", title: "Illinois", year: 2005, tag: "Orchestral Indie • Asthmatic Kitty", note: "Maximalist Midwest storytelling arranged for brass choirs, banjos, flutes, and odd time signatures." },
+      { rank: 28, artist: "Dinosaur Jr.", title: "You're Living All Over Me", year: 1987, tag: "Noise Rock • SST", note: "J Mascis's ear-splitting Marshall stacks colliding with bruised, melodic vulnerability." },
+      { rank: 29, artist: "Vampire Weekend", title: "Modern Vampires of the City", year: 2013, tag: "Baroque Pop • XL", note: "Pitch-shifted vocals, ticking clocks, and mortality-obsessed Ivy League pop craft." },
+      { rank: 30, artist: "Unwound", title: "Leaves Turn Inside You", year: 2001, tag: "Post-Hardcore • Kill Rock Stars", note: "A dark, mellotron-laced double album transforming post-hardcore into haunting art rock." },
+      { rank: 31, artist: "Lucinda Williams", title: "Car Wheels on a Gravel Road", year: 1998, tag: "Alt-Country • Mercury", note: "Sweaty, lived-in Southern storytelling with every guitar tone and lyric honed to perfection." },
+      { rank: 32, artist: "Alvvays", title: "Blue Rev", year: 2022, tag: "Shoegaze Pop • Polyvinyl", note: "Hyper-melodic jangle pop supercharged with wall-of-sound distortion and dizzying key changes." },
+      { rank: 33, artist: "The Velvet Underground", title: "The Velvet Underground", year: 1969, tag: "Proto-Indie • MGM", note: "The quiet, intimate third LP that birthed every bedroom-pop and slowcore band to follow." },
+      { rank: 34, artist: "Pavement", title: "Slanted and Enchanted", year: 1992, tag: "Lo-Fi • Matador", note: "The Fall-inspired fuzz, hiss, and nonchalant hooks that kicked off 1990s indie rock." },
+      { rank: 35, artist: "Deerhunter", title: "Halcyon Digest", year: 2010, tag: "Psychedelic Indie • 4AD", note: "Nostalgic, sun-warped ambient punk haunted by memory and Bradford Cox's kaleidoscopic loops." },
+      { rank: 36, artist: "R.E.M.", title: "Murmur", year: 1983, tag: "Jangle Pop • I.R.S.", note: "Mysterious mumbled vocals and Rickenbacker arpeggios that invented the American college-rock blueprint." },
+      { rank: 37, artist: "Fiona Apple", title: "Fetch the Bolt Cutters", year: 2020, tag: "Art Pop • Epic", note: "Percussive, house-bound liberation recorded on walls, dog bones, and upright pianos." },
+      { rank: 38, artist: "Beach House", title: "Teen Dream", year: 2010, tag: "Dream Pop • Sub Pop", note: "Victoria Legrand's smoky contralto floating over lush slide guitar and hypnotic organ." },
+      { rank: 39, artist: "The Breeders", title: "Last Splash", year: 1993, tag: "Alt-Rock • 4AD", note: "Playful, off-kilter hooks, surf-guitar blasts, and the unmistakable 'Cannonball' bassline." },
+      { rank: 40, artist: "Stereolab", title: "Dots and Loops", year: 1997, tag: "Avant-Pop • Elektra", note: "Bossa nova rhythms, analog Moogs, and Marxist theory blended into effortless lounge modernism." },
+      { rank: 41, artist: "Parquet Courts", title: "Wide Awake!", year: 2018, tag: "Post-Punk • Rough Trade", note: "Danger Mouse-produced funk-punk urgency packed with razor-sharp political wit." },
+      { rank: 42, artist: "PJ Harvey", title: "Stories From the City, Stories From the Sea", year: 2000, tag: "Alt-Rock • Island", note: "Sleek, euphoric New York rock brimming with big-city pulse and Thom Yorke harmonies." },
+      { rank: 43, artist: "Animal Collective", title: "Merriweather Post Pavilion", year: 2009, tag: "Neo-Psychedelia • Domino", note: "Sub-bass ripples, Beach Boys harmonies, and kaleidoscopic sampledelia." },
+      { rank: 44, artist: "Slint", title: "Spiderland", year: 1991, tag: "Post-Rock • Touch and Go", note: "Whispered gothic narratives detonating into precision-engineered math-rock tension." },
+      { rank: 45, artist: "Spoon", title: "Ga Ga Ga Ga Ga", year: 2007, tag: "Indie Rock • Merge", note: "Crisp, minimalist studio perfection where every piano stab and drum hit lands like clockwork." },
+      { rank: 46, artist: "The Replacements", title: "Let It Be", year: 1984, tag: "College Rock • Twin/Tone", note: "Reckless Minneapolis punk heart colliding with tender, heartbroken teen-angst ballads." },
+      { rank: 47, artist: "Broadcast", title: "Tender Buttons", year: 2005, tag: "Psych-Pop • Warp", note: "Trish Keenan's cool, haunted vocals set against stark, fuzz-toned minimal electronics." },
+      { rank: 48, artist: "Arcade Fire", title: "Funeral", year: 2004, tag: "Chamber Rock • Merge", note: "Accordions, string sections, and cathartic stadium-sized indie anthems born from grief." },
+      { rank: 49, artist: "Low", title: "Things We Lost in the Fire", year: 2001, tag: "Slowcore • Kranky", note: "Glacial tempos and devastating vocal harmonies captured in crisp analog warmth by Steve Albini." },
+      { rank: 50, artist: "Courtney Barnett", title: "Sometimes I Sit and Think, and Sometimes I Just Sit", year: 2015, tag: "Garage Rock • Mom + Pop", note: "Deadpan Melbourne stream-of-consciousness storytelling over crunchy, '90s-indebted riffs." },
+      { rank: 51, artist: "The Dismemberment Plan", title: "Emergency & I", year: 1999, tag: "Post-Hardcore • DeSoto", note: "Spastic, funky D.C. rhythms capturing twenty-something urban isolation with manic humor." },
+      { rank: 52, artist: "Spiritualized", title: "Ladies and Gentlemen We Are Floating in Space", year: 1997, tag: "Space Rock • Dedicated", note: "Gospel choirs, strings, and narcotic drones reaching celestial widescreen bliss." },
+      { rank: 53, artist: "The Microphones", title: "The Glow Pt. 2", year: 2001, tag: "Lo-Fi Folk • K", note: "Phil Elverum's elemental Pacific Northwest collage of blown-out drums, foghorns, and acoustic hush." },
+      { rank: 54, artist: "Yeah Yeah Yeahs", title: "Fever to Tell", year: 2003, tag: "Garage Punk • Interscope", note: "Karen O's fearless theatricality and Nick Zinner's jagged riffs—culminating in 'Maps'." },
+      { rank: 55, artist: "Fugazi", title: "Repeater", year: 1990, tag: "Post-Hardcore • Dischord", note: "Taut, righteous D.C. rhythmic interplay that set the ethical and sonic gold standard for DIY." },
+      { rank: 56, artist: "Phoebe Bridgers", title: "Punisher", year: 2020, tag: "Indie Folk • Dead Oceans", note: "Wry, apocalyptic intimacy wrapped in lush horns, strings, and whispered confessions." },
+      { rank: 57, artist: "Galaxie 500", title: "On Fire", year: 1989, tag: "Dream Pop • Rough Trade", note: "Reverb-soaked slow-motion psychedelia that defined late-'80s dreamy melancholy." },
+      { rank: 58, artist: "The National", title: "Boxer", year: 2007, tag: "Chamber Rock • Beggars Banquet", note: "Matt Berninger's baritone dread underscored by Bryan Devendorf's intricate, driving drum patterns." },
+      { rank: 59, artist: "Dirty Projectors", title: "Bitte Orca", year: 2009, tag: "Art Rock • Domino", note: "Angular, African-guitar-inspired counterpoint crowned by soaring three-part female harmonies." },
+      { rank: 60, artist: "Waxahatchee", title: "Saint Cloud", year: 2020, tag: "Americana • Merge", note: "Clear-eyed sobriety and classic country-rock warmth sung with unmistakable Southern grace." },
+      { rank: 61, artist: "Television", title: "Marquee Moon", year: 1977, tag: "Art Punk • Elektra", note: "Tom Verlaine and Richard Lloyd's crystalline, jazz-inflected guitar interplay—indie's foundational text." },
+      { rank: 62, artist: "Grizzly Bear", title: "Veckatimest", year: 2009, tag: "Baroque Folk • Warp", note: "Choral harmonies, bowed strings, and radiant polyrhythmic indie craftsmanship." },
+      { rank: 63, artist: "Stephen Malkmus", title: "Stephen Malkmus", year: 2001, tag: "Indie Rock • Matador", note: "Playful post-Pavement solo outing packed with crooked guitar solos and oddball storytelling." },
+      { rank: 64, artist: "Angel Olsen", title: "Burn Your Fire for No Witness", year: 2014, tag: "Indie Folk Rock • Jagjaguwar", note: "From trembling solo acoustic whispers to scorched-earth garage-rock catharsis." },
+      { rank: 65, artist: "Car Seat Headrest", title: "Teens of Denial", year: 2016, tag: "Indie Rock • Matador", note: "Will Toledo's sprawling, self-deprecating guitar epics built for long drives and existential spirals." },
+      { rank: 66, artist: "The Jesus and Mary Chain", title: "Psychocandy", year: 1985, tag: "Noise Pop • Blanco y Negro", note: "Velvet Underground cool meets Phil Spector melodies buried under white-noise feedback." },
+      { rank: 67, artist: "Fleet Foxes", title: "Fleet Foxes", year: 2008, tag: "Chamber Folk • Sub Pop", note: "Cathedral-sized multi-part harmonies and pastoral acoustic lushness." },
+      { rank: 68, artist: "Tortoise", title: "Millions Now Living Will Never Die", year: 1996, tag: "Post-Rock • Thrill Jockey", note: "Chicago instrumental pioneers fusing dub bass, vibraphones, and krautrock motorik pulse." },
+      { rank: 69, artist: "Snail Mail", title: "Lush", year: 2018, tag: "Indie Rock • Matador", note: "Lindsey Jordan's aching teen-heartbreak guitar lines delivered with classic '90s poise." },
+      { rank: 70, artist: "The White Stripes", title: "White Blood Cells", year: 2001, tag: "Garage Blues • Sympathy", note: "Stripped-to-the-bone red-and-white guitar-and-drum immediacy bursting with pop hooks." },
+      { rank: 71, artist: "Japanese Breakfast", title: "Jubilee", year: 2021, tag: "Indie Pop • Dead Oceans", note: "Michelle Zauner's radiant, horn-drenched celebration of joy after grief." },
+      { rank: 72, artist: "Joanna Newsom", title: "Ys", year: 2006, tag: "Chamber Folk • Drag City", note: "Five sweeping harp-and-orchestra epics arranged by Van Dyke Parks." },
+      { rank: 73, artist: "Hüsker Dü", title: "Zen Arcade", year: 1984, tag: "Hardcore / Alt • SST", note: "A double-LP punk rock opera that proved hardcore could hold psychedelic and melodic depth." },
+      { rank: 74, artist: "TV on the Radio", title: "Return to Cookie Mountain", year: 2006, tag: "Art Rock • Interscope", note: "Dense Brooklyn soul-noise layered with doo-wop harmonies, brass, and David Bowie guest vocals." },
+      { rank: 75, artist: "Titus Andronicus", title: "The Monitor", year: 2010, tag: "Punk Rock • XL", note: "Springsteen-sized New Jersey punk fury framed around Civil War speeches and youthful dread." },
+      { rank: 76, artist: "Mogwai", title: "Young Team", year: 1997, tag: "Post-Rock • Chemikal Underground", note: "Glasgow instrumental dynamics swinging from fragile music-box quiet to tectonic distortion." },
+      { rank: 77, artist: "Lucy Dacus", title: "Historian", year: 2018, tag: "Indie Rock • Matador", note: "Patient, literary songwriting building toward slow-burning, brass-assisted emotional peaks." },
+      { rank: 78, artist: "The Walkmen", title: "Bows + Arrows", year: 2004, tag: "Indie Rock • Record Collection", note: "Vintage upright pianos, relentless snare rolls, and Hamilton Leithauser's ragged howl." },
+      { rank: 79, artist: "Boards of Canada", title: "Music Has the Right to Children", year: 1998, tag: "IDM / Ambient • Warp", note: "Warped analog tape nostalgia that became the unofficial chill-out soundtrack of indie rock." },
+      { rank: 80, artist: "Real Estate", title: "Days", year: 2011, tag: "Jangle Pop • Domino", note: "Sun-dappled suburban guitar lines that turn nostalgia into pure melodic serenity." },
+      { rank: 81, artist: "Lushes / Blonde Redhead", title: "Misery Is a Butterfly", year: 2004, tag: "Chamber Pop • 4AD", note: "Harpsichords, lush strings, and Kazu Makino's delicate soprano floating over art-rock tension." },
+      { rank: 82, artist: "Vampire Weekend", title: "Vampire Weekend", year: 2008, tag: "Indie Pop • XL", note: "Crisp Afro-pop guitar licks, harpsichord bounces, and unmistakable New York charm." },
+      { rank: 83, artist: "My Bloody Valentine", title: "Loveless", year: 1991, tag: "Shoegaze • Creation", note: "Kevin Shields's glide-guitar symphony—sensual, enveloping, and endlessly imitated." },
+      { rank: 84, artist: "The Shins", title: "Oh, Inverted World", year: 2001, tag: "Indie Pop • Sub Pop", note: "Breezy, psychedelic-tinged pop hooks that introduced millions to 2000s independent music." },
+      { rank: 85, artist: "Superchunk", title: "Foolish", year: 1994, tag: "Indie Punk • Merge", note: "Channeling breakup heartache into razor-sharp, high-velocity Chapel Hill guitar anthems." },
+      { rank: 86, artist: "Bon Iver", title: "For Emma, Forever Ago", year: 2007, tag: "Indie Folk • Jagjaguwar", note: "Falsetto harmonies and brass captured in a snowy Wisconsin hunting cabin." },
+      { rank: 87, artist: "Peaches", title: "The Teaches of Peaches", year: 2000, tag: "Electroclash • Kitty-Yo", note: "Minimalist Roland MC-505 beats and unapologetic, boundary-smashing attitude." },
+      { rank: 88, artist: "The War on Drugs", title: "Lost in the Dream", year: 2014, tag: "Heartland Psych • Secretly Canadian", note: "Motorik snare grooves, shimmering synths, and soaring Dylan-meets-Springsteen guitar leads." },
+      { rank: 89, artist: "St. Vincent", title: "Actor", year: 2009, tag: "Art Pop • 4AD", note: "Disney-inspired woodwinds colliding with Annie Clark's ferocious, jagged fuzz-guitar bursts." },
+      { rank: 90, artist: "Jeff Rosenstock", title: "WORRY.", year: 2016, tag: "Pop-Punk • SideOneDummy", note: "An Abbey Road-style medley of anxiety, anti-capitalist rage, and joyous sing-along punk." },
+      { rank: 91, artist: "Cocteau Twins", title: "Heaven or Las Vegas", year: 1990, tag: "Dream Pop • 4AD", note: "Elizabeth Fraser's glossolalia vocals soaring over shimmering chorus-drenched guitars." },
+      { rank: 92, artist: "Songs: Ohia", title: "The Magnolia Electric Co.", year: 2003, tag: "Alt-Country • Secretly Canadian", note: "Jason Molina's devastating, Crazy Horse-style electric barnburner recorded live in the studio." },
+      { rank: 93, artist: "Girlpool", title: "Before the World Was Big", year: 2015, tag: "Indie Folk • Wichita", note: "Drumless bass-and-guitar unison harmonies capturing the tender ache of growing up." },
+      { rank: 94, artist: "The New Pornographers", title: "Twin Cinema", year: 2005, tag: "Power Pop • Matador", note: "A.C. Newman, Neko Case, and Dan Bejar trading hooks at breakneck power-pop speed." },
+      { rank: 95, artist: "American Football", title: "American Football (LP1)", year: 1999, tag: "Midwest Emo • Polyvinyl", note: "Twinkly open-tuned guitars, trumpet solos, and odd-meter nostalgia from Urbana, Illinois." },
+      { rank: 96, artist: "Wet Leg", title: "Wet Leg", year: 2022, tag: "Post-Punk Pop • Domino", note: "Wry Isle of Wight deadpan humor propelled by infectious, fuzzy indie-dance grooves." },
+      { rank: 97, artist: "Elliott Smith", title: "XO", year: 1998, tag: "Chamber Pop • DreamWorks", note: "Bringing Beatlesque studio orchestration and widescreen polish to his intimate songwriting." },
+      { rank: 98, artist: "Sparklehorse", title: "Vivadixiesubmarinetransmissionplot", year: 1995, tag: "Lo-Fi Psych • Capitol", note: "Mark Linkous's fragile, static-laced Appalachian surrealism." },
+      { rank: 99, artist: "Hop Along", title: "Painted Shut", year: 2015, tag: "Indie Rock • Saddle Creek", note: "Frances Quinlan's unmistakable, rasp-edged powerhouse voice driving intricate guitar storytelling." },
+      { rank: 100, artist: "Clap Your Hands Say Yeah", title: "Clap Your Hands Say Yeah", year: 2005, tag: "Blog-Era Indie • Self-Released", note: "The self-released Brooklyn breakthrough that proved blogs could launch an indie phenomenon." }
+    ];
+
+    /**
      * Application State & LocalStorage Persistence (Multi-List Architecture)
      */
     const STORAGE_KEY = 'p4k_indie_100_state_v2';
@@ -533,7 +648,42 @@
     }
 
     let uiState = {
-// ... existing code ... -->
+      activeTab: 'browse',
+      searchQuery: '',
+      statusFilter: 'all',
+      decadeFilter: 'all',
+      sortAscending: true,
+      spinFilter: 'unplayed',
+      currentSpunRank: null,
+      editingRank: null,
+      tempRating: 0
+    };
+
+    // Generate inline PWA manifest & vinyl icon
+    function initPWAMetadata() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#ff3530"/><circle cx="64" cy="64" r="44" fill="#0f1115"/><circle cx="64" cy="64" r="14" fill="#ff3530"/><circle cx="64" cy="64" r="4" fill="#0f1115"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const iconEl = document.getElementById('pwaIcon');
+        if (iconEl) iconEl.href = iconDataUrl;
+
+        const manifestObj = {
+          name: 'P4K 100 // Indie Rock Launcher',
+          short_name: 'P4K 100',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f1115',
+          theme_color: '#0f1115',
+          icons: [{ src: iconDataUrl, sizes: '128x128', type: 'image/svg+xml' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('pwaManifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+      } catch (err) {
+        console.warn('PWA metadata init skipped:', err);
+      }
+    }
+
     // Load saved progress & artwork cache safely (with automatic migration from v1)
     function loadState() {
       try {
@@ -605,6 +755,20 @@
       }
     }
 
+    // Apply loaded cover image into an existing card DOM slot
+    function applyCoverToDOM(rank, imageUrl) {
+      document.querySelectorAll(`[data-cover-slot="${rank}"]`).forEach(slot => {
+        if (slot.querySelector('img')) return;
+        const img = document.createElement('img');
+        img.src = imageUrl;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.className = 'absolute inset-0 w-full h-full object-cover rounded-xl shadow-md';
+        img.onerror = () => img.remove();
+        slot.appendChild(img);
+      });
+    }
+
     /**
      * Fetch Real Album Cover Art via iTunes Search API with Cover Art Archive Fallback
      */
@@ -659,7 +823,7 @@
         inFlightArtRequests.delete(cacheKey);
       }
     }
-// ... existing code ... -->
+
     // Observe visible album cards and lazily fetch their real artwork
     let coverObserver = null;
     function setupCoverObserver() {
@@ -797,7 +961,6 @@
       const headings = Array.from(doc.querySelectorAll('h2, h3, [data-testid*="listicle"] h2, [class*="Listicle"] h2'));
       headings.forEach(h => {
         const fullText = h.textContent.replace(/\s+/g, ' ').trim();
-        // Match optional leading rank ("100." or "#100") + "Artist: Album"
         const colonMatch = fullText.match(/^(?:#?(\d{1,3})[\.\)\-:\s]+)?([^:–—]+?)\s*[:–—]\s*(.+)$/);
         if (colonMatch) {
           const parsedRank = colonMatch[1] ? Number(colonMatch[1]) : null;
@@ -811,7 +974,6 @@
             albumTitle = albumTitle.replace(/[\(\[]\d{4}[\)\]]\s*$/, '').trim();
           }
 
-          // Inspect nearby sibling/parent text for year, label, and editorial blurb
           const container = h.closest('div, section, article') || h.parentElement;
           const containerText = container ? container.textContent : '';
           if (!year) {
@@ -859,7 +1021,6 @@
     }
 
     function parsePlainTextAlbumList(rawText, customTitle) {
-      // If user pasted raw HTML source, delegate to HTML parser first
       if (/<[a-z][\s\S]*>/i.test(rawText) && rawText.includes('</')) {
         const htmlResult = parsePitchforkHtmlDocument(rawText, 'manual-html');
         if (htmlResult.albums.length > 0) {
@@ -871,7 +1032,6 @@
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const albums = [];
       lines.forEach(line => {
-        // Match patterns like "100. Artist - Album (1999)" or "Artist: Album"
         const m = line.match(/^(?:#?(\d{1,3})[\.\)\-:\s]+)?(.+?)\s*(?::|\s+[-–—]\s+)\s*(.+)$/);
         if (m) {
           let title = m[3].trim();
@@ -953,7 +1113,6 @@
 
       select.value = getActiveListMeta().id;
 
-      // Update header subtitle & delete button visibility
       const activeMeta = getActiveListMeta();
       const subtitle = document.getElementById('headerSubtitleText');
       if (subtitle) {
@@ -995,7 +1154,51 @@
         `;
       }).join('');
     }
-// ... existing code ... -->
+
+    // Generate deterministic, copyright-free SVG vinyl sleeve art per album as offline fallback
+    function generateVinylCoverSVG(album) {
+      const palettes = [
+        ['#ff3530', '#18181b', '#f4f4f5'],
+        ['#f59e0b', '#1e1b4b', '#fef3c7'],
+        ['#10b981', '#064e3b', '#ecfdf5'],
+        ['#3b82f6', '#0f172a', '#eff6ff'],
+        ['#ec4899', '#271029', '#fdf2f8'],
+        ['#8b5cf6', '#1e1b2e', '#f5f3ff'],
+        ['#ea580c', '#1c1917', '#fff7ed'],
+        ['#06b6d4', '#083344', '#ecfeff']
+      ];
+      const pal = palettes[(album.rank + album.year) % palettes.length];
+      const initials = album.artist
+        .replace(/^The\s+/i, '')
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0] || '')
+        .join('')
+        .toUpperCase();
+
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full rounded-xl shadow-inner shrink-0" aria-hidden="true">
+          <rect width="100" height="100" rx="14" fill="${pal[1]}" />
+          <circle cx="72" cy="50" r="34" fill="#090a0d" stroke="#27272a" stroke-width="2" />
+          <circle cx="72" cy="50" r="11" fill="${pal[0]}" />
+          <circle cx="72" cy="50" r="3" fill="#090a0d" />
+          <rect x="0" y="0" width="66" height="100" rx="12" fill="${pal[0]}" />
+          <circle cx="22" cy="24" r="7" fill="${pal[2]}" fill-opacity="0.9" />
+          <text x="12" y="84" fill="${pal[2]}" font-family="Inter, sans-serif" font-weight="800" font-size="22" letter-spacing="-1">${initials}</text>
+        </svg>
+      `;
+    }
+
+    // Build deep link into YouTube Music / Metrolist
+    function getLaunchUrl(album) {
+      const cleanArtist = album.artist.replace(/^Lushes\s*\/\s*/i, '');
+      const query = encodeURIComponent(`${cleanArtist} ${album.title}`);
+      if (appState.useIntentScheme) {
+        return `intent://music.youtube.com/search?q=${query}#Intent;scheme=https;package=com.metrolist.music;S.browser_fallback_url=https%3A%2F%2Fmusic.youtube.com%2Fsearch%3Fq%3D${query};end`;
+      }
+      return `https://music.youtube.com/search?q=${query}`;
+    }
+
     function getDecade(year) {
       if (year < 1980) return '60s70s';
       if (year < 1990) return '80s';
@@ -1004,7 +1207,17 @@
       if (year < 2020) return '10s';
       return '20s';
     }
-// ... existing code ... -->
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+
     /**
      * Render Single Album Card
      */
@@ -1048,13 +1261,13 @@
                     <span class="text-p4kred font-extrabold">#${album.rank}</span>
                     <span>•</span>
                     <span>${album.year}</span>
-                    <span class="truncate text-gray-500">• ${album.tag}</span>
+                    <span class="truncate text-gray-500">• ${escapeHTML(album.tag)}</span>
                   </div>
                   <h3 class="font-serif font-bold text-base sm:text-lg text-white leading-snug mt-0.5 break-words">
-                    ${album.title}
+                    ${escapeHTML(album.title)}
                   </h3>
                   <p class="text-xs sm:text-sm font-semibold text-gray-300 truncate">
-                    ${album.artist}
+                    ${escapeHTML(album.artist)}
                   </p>
                 </div>
 
@@ -1068,7 +1281,7 @@
 
               <!-- Editorial Note -->
               <p class="text-xs text-gray-400 leading-relaxed mt-1.5">
-                ${album.note}
+                ${escapeHTML(album.note)}
               </p>
 
               <!-- Personal Rating / Note Pill if present -->
@@ -1117,16 +1330,6 @@
       `;
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        "'": '&#39;',
-        '"': '&quot;'
-      }[tag]));
-    }
-
     /**
      * Filter & Render Browse List
      */
@@ -1137,22 +1340,23 @@
       const activeAlbums = getActiveAlbums();
       const progress = getActiveProgress();
 
-      // Update "All (N)" pill dynamically for the active list
       const allStatusPill = document.querySelector('.status-pill[data-status="all"]');
       if (allStatusPill) {
         allStatusPill.textContent = `All (${activeAlbums.length})`;
       }
 
+      const sortLabel = document.getElementById('sortOrderLabel');
+      if (sortLabel) {
+        sortLabel.textContent = uiState.sortAscending ? `#1 → #${activeAlbums.length}` : `#${activeAlbums.length} → #1`;
+      }
+
       let filtered = activeAlbums.filter(album => {
-        // Status filter
         if (uiState.statusFilter === 'listened' && !progress.listened[album.rank]) return false;
         if (uiState.statusFilter === 'unplayed' && progress.listened[album.rank]) return false;
         if (uiState.statusFilter === 'favorites' && !progress.favorites[album.rank]) return false;
 
-        // Decade filter
         if (uiState.decadeFilter !== 'all' && getDecade(album.year) !== uiState.decadeFilter) return false;
 
-        // Search filter
         if (q) {
           const rankMatch = `#${album.rank}` === q || `${album.rank}` === q;
           const textMatch =
@@ -1172,7 +1376,21 @@
       }
 
       countLabel.textContent = `Showing ${filtered.length} of ${activeAlbums.length} albums`;
-// ... existing code ... -->
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-charcoal border border-white/10 rounded-2xl p-8 text-center space-y-2">
+            <p class="font-serif text-lg font-bold text-white">No matching albums</p>
+            <p class="text-xs text-gray-400">Try clearing your search or switching your era/status filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(album => createAlbumCardHTML(album, false)).join('');
+      setupCoverObserver();
+    }
+
     /**
      * Update Global Header Progress & Progress Tab Stats
      */
@@ -1188,17 +1406,14 @@
       document.getElementById('headerProgressText').textContent = `${count} / ${activeAlbums.length} Listened (${pct}%)`;
       document.getElementById('headerProgressBar').style.width = `${pct}%`;
 
-      // Link Mode Indicator
       document.getElementById('activeLinkModeBadge').textContent = appState.useIntentScheme
         ? 'Mode: Android Intent URI'
         : 'Mode: Universal YTM Link';
 
-      // Update Progress View stats
       document.getElementById('statListenedCount').textContent = count;
       document.getElementById('statRemainingCount').textContent = Math.max(0, activeAlbums.length - count);
       document.getElementById('statFavoritesCount').textContent = favRanks.length;
 
-      // Era breakdown
       const decades = [
         { id: '60s70s', label: '1960s–1970s Roots' },
         { id: '80s', label: '1980s Foundations' },
@@ -1226,7 +1441,6 @@
         `;
       }).join('');
 
-      // Annotated / Rated list
       const annotatedAlbums = activeAlbums.filter(a => progress.ratings[a.rank] || progress.notes[a.rank]);
       document.getElementById('annotatedCountBadge').textContent = `${annotatedAlbums.length} entries`;
       const annotatedContainer = document.getElementById('annotatedListContainer');
@@ -1237,7 +1451,7 @@
         annotatedContainer.innerHTML = annotatedAlbums.map(a => `
           <div class="p-3 rounded-xl bg-obsidian border border-white/5 flex items-start justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-white">#${a.rank} ${a.artist} — <span class="font-serif font-semibold">${a.title}</span></div>
+              <div class="text-xs font-bold text-white">#${a.rank} ${escapeHTML(a.artist)} — <span class="font-serif font-semibold">${escapeHTML(a.title)}</span></div>
               ${progress.ratings[a.rank] ? `<div class="text-amber-400 text-xs mt-0.5">${'★'.repeat(progress.ratings[a.rank])}</div>` : ''}
               ${progress.notes[a.rank] ? `<p class="text-xs text-gray-400 mt-1 italic">"${escapeHTML(progress.notes[a.rank])}"</p>` : ''}
             </div>
@@ -1282,7 +1496,6 @@
           return;
         }
 
-        // Avoid picking the exact same record twice in a row if pool > 1
         let candidate = pool[Math.floor(Math.random() * pool.length)];
         if (pool.length > 1 && candidate.rank === uiState.currentSpunRank) {
           candidate = pool.find(a => a.rank !== uiState.currentSpunRank) || candidate;
@@ -1303,10 +1516,23 @@
         }
       }, 320);
     }
-// ... existing code ... -->
+
     /**
      * Note & Rating Modal Handlers
      */
+    function updateStarButtonsUI() {
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const val = Number(btn.dataset.star);
+        if (val <= uiState.tempRating) {
+          btn.classList.remove('bg-slatecard', 'text-gray-400', 'border-white/10');
+          btn.classList.add('bg-amber-400/20', 'text-amber-300', 'border-amber-400/50');
+        } else {
+          btn.classList.add('bg-slatecard', 'text-gray-400', 'border-white/10');
+          btn.classList.remove('bg-amber-400/20', 'text-amber-300', 'border-amber-400/50');
+        }
+      });
+    }
+
     function openNoteModal(rank) {
       const album = getActiveAlbums().find(a => a.rank === rank);
       if (!album) return;
@@ -1322,7 +1548,43 @@
       updateStarButtonsUI();
       document.getElementById('noteModal').classList.remove('hidden');
     }
-// ... existing code ... -->
+
+    // Toast notification helper
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastText');
+      if (!banner || !textEl) return;
+      textEl.textContent = message;
+      banner.classList.remove('opacity-0');
+      banner.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100');
+        banner.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // Clipboard copy using execCommand fallback for mobile/iframe compatibility
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /**
+     * Wire Up All Event Listeners
+     */
     document.addEventListener('DOMContentLoaded', () => {
       initPWAMetadata();
       loadState();
@@ -1330,6 +1592,111 @@
       updateGlobalProgressUI();
       updateArtCacheUI();
       renderAlbumList();
+
+      // Bottom Navigation Tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.nav;
+          uiState.activeTab = target;
+
+          document.querySelectorAll('.nav-tab').forEach(t => {
+            t.classList.remove('text-p4kred', 'bg-p4kred/10', 'font-semibold');
+            t.classList.add('text-gray-400', 'font-medium');
+          });
+          tab.classList.add('text-p4kred', 'bg-p4kred/10', 'font-semibold');
+          tab.classList.remove('text-gray-400', 'font-medium');
+
+          document.getElementById('viewBrowse').classList.toggle('hidden', target !== 'browse');
+          document.getElementById('viewRandomizer').classList.toggle('hidden', target !== 'randomizer');
+          document.getElementById('viewProgress').classList.toggle('hidden', target !== 'progress');
+
+          if (target === 'progress') {
+            updateGlobalProgressUI();
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Search & Sort Controls
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        uiState.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !uiState.searchQuery);
+        renderAlbumList();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        uiState.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderAlbumList();
+      });
+
+      document.getElementById('sortOrderBtn').addEventListener('click', () => {
+        uiState.sortAscending = !uiState.sortAscending;
+        renderAlbumList();
+      });
+
+      // Status Filter Pills
+      document.querySelectorAll('.status-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          uiState.statusFilter = pill.dataset.status;
+          document.querySelectorAll('.status-pill').forEach(p => {
+            p.classList.remove('bg-p4kred', 'text-white');
+            p.classList.add('bg-charcoal', 'text-gray-300', 'border', 'border-white/10');
+          });
+          pill.classList.add('bg-p4kred', 'text-white');
+          pill.classList.remove('bg-charcoal', 'text-gray-300', 'border', 'border-white/10');
+          renderAlbumList();
+        });
+      });
+
+      // Decade Filter Pills
+      document.querySelectorAll('.decade-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          uiState.decadeFilter = pill.dataset.decade;
+          document.querySelectorAll('.decade-pill').forEach(p => {
+            p.classList.remove('bg-slatecard', 'text-white', 'border-white/20');
+            p.classList.add('bg-charcoal', 'text-gray-400', 'border-white/5');
+          });
+          pill.classList.add('bg-slatecard', 'text-white', 'border-white/20');
+          pill.classList.remove('bg-charcoal', 'text-gray-400', 'border-white/5');
+          renderAlbumList();
+        });
+      });
+
+      // Randomizer Filter Pills & Trigger
+      document.querySelectorAll('.spin-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.spinFilter = btn.dataset.spinFilter;
+          document.querySelectorAll('.spin-filter-btn').forEach(b => {
+            b.classList.remove('bg-p4kred', 'text-white');
+            b.classList.add('bg-slatecard', 'text-gray-300', 'border', 'border-white/10');
+          });
+          btn.classList.add('bg-p4kred', 'text-white');
+          btn.classList.remove('bg-slatecard', 'text-gray-300', 'border', 'border-white/10');
+        });
+      });
+      document.getElementById('spinTriggerBtn').addEventListener('click', spinTheCrate);
+
+      // Settings & Install Modals
+      document.getElementById('btnSettings').addEventListener('click', () => {
+        updateArtCacheUI();
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsModal').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnInstallHelp').addEventListener('click', () => {
+        document.getElementById('installModal').classList.remove('hidden');
+      });
+      document.getElementById('closeInstallModal').addEventListener('click', () => {
+        document.getElementById('installModal').classList.add('hidden');
+      });
+      document.getElementById('closeInstallModalBtn').addEventListener('click', () => {
+        document.getElementById('installModal').classList.add('hidden');
+      });
 
       // Header List Switcher Dropdown
       document.getElementById('listSwitcherSelect').addEventListener('change', (e) => {
@@ -1469,7 +1836,7 @@
         }
         showToast(appState.useIntentScheme ? 'Switched to Android Intent URLs' : 'Switched to Universal YTM URLs');
       });
-// ... existing code ... -->
+
       // Delegated Card Actions (Listened, Favorite, Copy, Open Note)
       document.body.addEventListener('click', (e) => {
         const actionEl = e.target.closest('[data-action]');
@@ -1567,7 +1934,7 @@
         document.getElementById('noteModal').classList.add('hidden');
         showToast('Saved note & marked listened!');
       });
-// ... existing code ... -->
+
       // Artwork Pre-Cache Controls
       document.getElementById('btnCacheArtHeader').addEventListener('click', batchCacheAllArtwork);
       document.getElementById('cacheAllArtBtn').addEventListener('click', batchCacheAllArtwork);
@@ -1615,7 +1982,6 @@
               useIntentScheme: Boolean(parsed.useIntentScheme)
             };
           } else {
-            // Backwards-compatible import for v1 backup JSON
             appState.progressByList[DEFAULT_LIST_ID] = {
               listened: parsed.listened || {},
               favorites: parsed.favorites || {},
