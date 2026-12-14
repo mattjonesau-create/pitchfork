@@ -597,8 +597,7 @@
      */
     const STORAGE_KEY = 'p4k_indie_100_state_v2';
     const LEGACY_STORAGE_KEY = 'p4k_indie_100_state_v1';
-    const ART_CACHE_KEY = 'p4k_art_cache_v2';
-    const LEGACY_ART_CACHE_KEY = 'p4k_art_cache_v1';
+    const ART_CACHE_KEY = 'p4k_art_cache_v3';
     const DEFAULT_LIST_ID = 'default_indie_100';
 
     let artCache = {}; // { ["listId:rank"]: "https://...jpg" | "NONE" }
@@ -719,9 +718,9 @@
           if (rawArtV1) {
             const parsedArtV1 = JSON.parse(rawArtV1) || {};
             Object.entries(parsedArtV1).forEach(([rank, url]) => {
-              artCache[getArtCacheKey(DEFAULT_LIST_ID, rank)] = url;
-            });
-          }
+        const rawArtV3 = localStorage.getItem(ART_CACHE_KEY);
+        if (rawArtV3) {
+          artCache = JSON.parse(rawArtV3) || {};
         }
       } catch (err) {
         console.error('Failed to load state from localStorage:', err);
@@ -729,35 +728,9 @@
     }
 
     function saveArtCache() {
-      try {
-        localStorage.setItem(ART_CACHE_KEY, JSON.stringify(artCache));
-      } catch (err) {
-        console.error('Failed to save artwork cache:', err);
-      }
-      updateArtCacheUI();
-    }
-
-    function updateArtCacheUI() {
-      const activeMeta = getActiveListMeta();
-      const total = activeMeta.albums.length || 1;
-      const resolvedCount = activeMeta.albums.filter(a => {
-        const val = artCache[getArtCacheKey(activeMeta.id, a.rank)];
-        return val && val !== 'NONE';
-      }).length;
-      const pct = Math.round((resolvedCount / total) * 100);
-      const badge = document.getElementById('artCacheCountBadge');
-      const bar = document.getElementById('artCacheProgressBar');
-      const headerLabel = document.getElementById('artCacheHeaderLabel');
-      if (badge) badge.textContent = `${resolvedCount} / ${total} Cached`;
-      if (bar) bar.style.width = `${pct}%`;
-      if (headerLabel) {
-        headerLabel.textContent = isBatchCachingArt ? `Caching (${resolvedCount}/${total})...` : `Art (${resolvedCount}/${total})`;
-      }
-    }
-
-    // Apply loaded cover image into an existing card DOM slot
-    function applyCoverToDOM(rank, imageUrl) {
-      document.querySelectorAll(`[data-cover-slot="${rank}"]`).forEach(slot => {
+    // Apply loaded cover image into an existing card DOM slot scoped to listId:rank
+    function applyCoverToDOM(cacheKey, imageUrl) {
+      document.querySelectorAll(`[data-cover-key="${cacheKey}"]`).forEach(slot => {
         if (slot.querySelector('img')) return;
         const img = document.createElement('img');
         img.src = imageUrl;
@@ -769,8 +742,18 @@
       });
     }
 
+    function normalizeMatchStr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\(.*?\)|\[.*?\]/g, '')
+        .replace(/[^a-z0-9\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     /**
-     * Fetch Real Album Cover Art via iTunes Search API with Cover Art Archive Fallback
+     * Fetch Real Album Cover Art via iTunes Search API (Strict Artist + Album Scoring)
+     * with MusicBrainz / Cover Art Archive Fallback
      */
     async function fetchAlbumCover(album, listId = getActiveListMeta().id) {
       const cacheKey = getArtCacheKey(listId, album.rank);
@@ -780,36 +763,68 @@
 
       inFlightArtRequests.add(cacheKey);
       try {
-        const cleanArtist = album.artist.replace(/^Lushes\s*\/\s*/i, '');
+        const cleanArtist = album.artist.replace(/^Lushes\s*\/\s*/i, '').trim();
+        const targetArtist = normalizeMatchStr(cleanArtist);
+        const targetTitle = normalizeMatchStr(album.title);
+
         const query = encodeURIComponent(`${cleanArtist} ${album.title}`);
-        const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=album&limit=3`);
+        const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=album&limit=10`);
         if (res.ok) {
           const data = await res.json();
           if (data.results && data.results.length > 0) {
-            const match = data.results.find(r =>
-              r.collectionName && r.collectionName.toLowerCase().includes(album.title.toLowerCase().slice(0, 10))
-            ) || data.results[0];
-            if (match && match.artworkUrl100) {
-              const highResUrl = match.artworkUrl100.replace('100x100bb', '400x400bb');
+            let bestMatch = null;
+            let bestScore = -1;
+
+            for (const r of data.results) {
+              if (!r.artworkUrl100) continue;
+              const rArtist = normalizeMatchStr(r.artistName);
+              const rTitle = normalizeMatchStr(r.collectionName);
+
+              let score = 0;
+              if (rArtist === targetArtist) score += 60;
+              else if (rArtist.includes(targetArtist) || targetArtist.includes(rArtist)) score += 35;
+              else continue; // Reject unrelated artists/tribute bands
+
+              if (rTitle === targetTitle) score += 60;
+              else if (rTitle.includes(targetTitle) || targetTitle.includes(rTitle)) score += 35;
+              else continue; // Reject wrong albums by same artist
+
+              if (album.year && r.releaseDate && r.releaseDate.startsWith(String(album.year))) {
+                score += 15;
+              }
+
+              if (score > bestScore) {
+                bestScore = score;
+                bestMatch = r;
+              }
+            }
+
+            if (bestMatch && bestScore >= 70) {
+              const highResUrl = bestMatch.artworkUrl100.replace('100x100bb', '400x400bb');
               artCache[cacheKey] = highResUrl;
               saveArtCache();
-              if (getActiveListMeta().id === listId) applyCoverToDOM(album.rank, highResUrl);
+              applyCoverToDOM(cacheKey, highResUrl);
               return highResUrl;
             }
           }
         }
 
-        // Fallback lookup via MusicBrainz + Cover Art Archive
+        // Strict fallback lookup via MusicBrainz + Cover Art Archive
         const mbQuery = encodeURIComponent(`release:"${album.title}" AND artist:"${cleanArtist}"`);
-        const mbRes = await fetch(`https://musicbrainz.org/ws/2/release-group/?query=${mbQuery}&limit=1&fmt=json`);
+        const mbRes = await fetch(`https://musicbrainz.org/ws/2/release-group/?query=${mbQuery}&limit=3&fmt=json`);
         if (mbRes.ok) {
           const mbData = await mbRes.json();
-          const rgId = mbData['release-groups']?.[0]?.id;
-          if (rgId) {
-            const caaUrl = `https://coverartarchive.org/release-group/${rgId}/front-250`;
+          const rg = (mbData['release-groups'] || []).find(g => {
+            const credit = normalizeMatchStr(g['artist-credit']?.[0]?.name || '');
+            const relTitle = normalizeMatchStr(g.title || '');
+            return (credit.includes(targetArtist) || targetArtist.includes(credit)) &&
+                   (relTitle.includes(targetTitle) || targetTitle.includes(relTitle));
+          });
+          if (rg?.id) {
+            const caaUrl = `https://coverartarchive.org/release-group/${rg.id}/front-250`;
             artCache[cacheKey] = caaUrl;
             saveArtCache();
-            if (getActiveListMeta().id === listId) applyCoverToDOM(album.rank, caaUrl);
+            applyCoverToDOM(cacheKey, caaUrl);
             return caaUrl;
           }
         }
@@ -834,20 +849,19 @@
       coverObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
+          const cacheKey = entry.target.dataset.coverKey;
           const rank = Number(entry.target.dataset.coverSlot);
           const album = activeMeta.albums.find(a => a.rank === rank);
-          const cacheKey = getArtCacheKey(activeMeta.id, rank);
-          if (album && !artCache[cacheKey]) {
+          if (album && cacheKey && !artCache[cacheKey]) {
             fetchAlbumCover(album, activeMeta.id);
           }
           coverObserver.unobserve(entry.target);
         });
       }, { rootMargin: '250px' });
 
-      document.querySelectorAll('[data-cover-slot]').forEach(el => {
-        const rank = Number(el.dataset.coverSlot);
-        const cacheKey = getArtCacheKey(activeMeta.id, rank);
-        if (!artCache[cacheKey]) {
+      document.querySelectorAll('[data-cover-key]').forEach(el => {
+        const cacheKey = el.dataset.coverKey;
+        if (cacheKey && !artCache[cacheKey]) {
           coverObserver.observe(el);
         }
       });
@@ -898,25 +912,117 @@
 
     /**
      * Pitchfork URL & Text List Scraper / Parser
+     * Uses Jina Reader (bypasses Cloudflare/bot walls cleanly into Markdown) + multi-proxy fallbacks
      */
-    async function fetchHtmlWithCorsProxies(targetUrl) {
-      const proxies = [
-        `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+    async function fetchPageContentMultiStrategy(targetUrl) {
+      const cleanUrl = targetUrl.replace(/^https?:\/\//i, '');
+      const sources = [
+        { type: 'markdown', url: `https://r.jina.ai/https://${cleanUrl}` },
+        { type: 'html', url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}` },
+        { type: 'allorigins', url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}` },
+        { type: 'html', url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}` }
       ];
 
       let lastError = null;
-      for (const proxyUrl of proxies) {
+      for (const src of sources) {
         try {
-          const res = await fetch(proxyUrl);
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
+          const res = await fetch(src.url, { signal: controller.signal });
+          clearTimeout(timer);
           if (!res.ok) continue;
-          if (proxyUrl.includes('allorigins.win')) {
+
+          if (src.type === 'allorigins') {
             const json = await res.json();
-            if (json && json.contents && json.contents.length > 500) return json.contents;
+            if (json?.contents && json.contents.length > 500 && !json.contents.includes('Just a moment...')) {
+              return { format: 'html', content: json.contents };
+            }
+          } else if (src.type === 'markdown') {
+            const md = await res.text();
+            if (md && md.length > 400 && !md.includes('Target URL returned error 403')) {
+              return { format: 'markdown', content: md };
+            }
           } else {
             const text = await res.text();
-            if (text && text.length > 500) return text;
+            if (text && text.length > 500 && !text.includes('Just a moment...')) {
+              return { format: 'html', content: text };
+            }
           }
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError || new Error('All fetch gateways blocked or timed out');
+    }
+
+    function parseJinaMarkdownList(markdownText, sourceUrl) {
+      const lines = markdownText.split(/\r?\n/).map(l => l.trim());
+      let title = 'Pitchfork Imported List';
+
+      const titleLine = lines.find(l => l.startsWith('Title:'));
+      const h1Line = lines.find(l => l.startsWith('# '));
+      if (titleLine) {
+        title = titleLine.replace(/^Title:\s*/i, '').replace(/\s*\|\s*Pitchfork.*$/i, '').trim();
+      } else if (h1Line) {
+        title = h1Line.replace(/^#\s+/, '').replace(/\s*\|\s*Pitchfork.*$/i, '').trim();
+      }
+      title = title.replace(/^The\s+/i, '').slice(0, 60);
+
+      const extracted = [];
+      const seenKeys = new Set();
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        // Match Pitchfork Markdown headings like: "## Artist: *Album Title*" or "## 50. Artist: Album"
+        const headingMatch = line.match(/^#{2,3}\s+(?:#?(\d{1,3})[\.\)\-:\s]+)?([^:–—]+?)\s*[:–—]\s*(.+)$/);
+        if (!headingMatch) continue;
+
+        const parsedRank = headingMatch[1] ? Number(headingMatch[1]) : null;
+        const artist = headingMatch[2].replace(/[*_]/g, '').trim();
+        let albumTitle = headingMatch[3].replace(/[*_]/g, '').trim();
+        let year = 2000;
+
+        const yearSuffix = albumTitle.match(/[\(\[](\d{4})[\)\]]\s*$/);
+        if (yearSuffix) {
+          year = Number(yearSuffix[1]);
+          albumTitle = albumTitle.replace(/[\(\[]\d{4}[\)\]]\s*$/, '').trim();
+        }
+
+        // Scan next few lines for release year & editorial blurb
+        let note = '';
+        for (let j = i + 1; j < Math.min(i + 7, lines.length); j++) {
+          const nextLine = lines[j];
+          if (!nextLine || nextLine.startsWith('#') || nextLine.startsWith('![')) continue;
+          const yrMatch = nextLine.match(/\b(19[5-9]\d|20[0-2]\d)\b/);
+          if (yrMatch && year === 2000) year = Number(yrMatch[1]);
+          if (nextLine.length > 45 && !nextLine.startsWith('[')) {
+            note = nextLine.replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1');
+            break;
+          }
+        }
+
+        if (!artist || !albumTitle || artist.length > 90 || albumTitle.length > 130) continue;
+        const dedupeKey = `${artist.toLowerCase()}::${albumTitle.toLowerCase()}`;
+        if (seenKeys.has(dedupeKey)) continue;
+        seenKeys.add(dedupeKey);
+
+        extracted.push({
+          rank: parsedRank || extracted.length + 1,
+          artist,
+          title: albumTitle,
+          year,
+          tag: 'Pitchfork List',
+          note: (note || `Featured on ${title}.`).slice(0, 240)
+        });
+      }
+
+      if (extracted.length > 1) {
+        extracted.sort((a, b) => a.rank - b.rank);
+        extracted.forEach((item, idx) => { item.rank = idx + 1; });
+      }
+
+      return { title, url: sourceUrl, albums: extracted };
+    }
         } catch (err) {
           lastError = err;
         }
@@ -1229,14 +1335,15 @@
       const rating = progress.ratings[album.rank] || 0;
       const note = progress.notes[album.rank] || '';
       const launchUrl = getLaunchUrl(album);
-      const rawArt = artCache[getArtCacheKey(activeMeta.id, album.rank)];
+      const cacheKey = getArtCacheKey(activeMeta.id, album.rank);
+      const rawArt = artCache[cacheKey];
       const cachedCoverUrl = rawArt && rawArt !== 'NONE' ? rawArt : null;
 
       return `
         <article class="bg-charcoal border ${isListened ? 'border-emerald-500/30' : 'border-white/10'} rounded-2xl p-3.5 transition shadow-md">
           <div class="flex gap-3.5">
             <!-- Album Cover (Real Artwork + Geometric Vinyl Fallback) -->
-            <div data-cover-slot="${album.rank}" class="w-20 h-20 sm:w-22 sm:h-22 shrink-0 relative rounded-xl overflow-hidden bg-slatecard">
+            <div data-cover-slot="${album.rank}" data-cover-key="${cacheKey}" class="w-20 h-20 sm:w-22 sm:h-22 shrink-0 relative rounded-xl overflow-hidden bg-slatecard">
               ${generateVinylCoverSVG(album)}
               ${cachedCoverUrl ? `
                 <img src="${cachedCoverUrl}" alt="${escapeHTML(album.title)}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover rounded-xl shadow-md" />
@@ -1744,12 +1851,14 @@
         spinner.classList.remove('hidden');
         btnLabel.textContent = 'Fetching & Parsing List...';
         statusBox.className = 'rounded-xl p-3 text-xs bg-obsidian border border-white/10 text-gray-300';
-        statusBox.textContent = 'Connecting to Pitchfork via CORS proxy and scanning for albums...';
+        statusBox.textContent = 'Reading Pitchfork list via Jina Reader & proxy fallbacks...';
         statusBox.classList.remove('hidden');
 
         try {
-          const html = await fetchHtmlWithCorsProxies(rawUrl);
-          const parsed = parsePitchforkHtmlDocument(html, rawUrl);
+          const fetched = await fetchPageContentMultiStrategy(rawUrl);
+          const parsed = fetched.format === 'markdown'
+            ? parseJinaMarkdownList(fetched.content, rawUrl)
+            : parsePitchforkHtmlDocument(fetched.content, rawUrl);
 
           if (!parsed.albums || parsed.albums.length === 0) {
             statusBox.className = 'rounded-xl p-3 text-xs bg-amber-500/15 border border-amber-500/40 text-amber-200';
@@ -1763,7 +1872,7 @@
           showToast(`Imported "${parsed.title}" (${parsed.albums.length} albums)!`);
         } catch (err) {
           statusBox.className = 'rounded-xl p-3 text-xs bg-rose-500/15 border border-rose-500/40 text-rose-200';
-          statusBox.textContent = 'Could not fetch that URL directly (Pitchfork or proxy blocked the request). Copy & paste the article text into the fallback box below!';
+          statusBox.textContent = 'Could not fetch that URL directly (Pitchfork blocked the request). Open the Pitchfork page on your phone, Select All → Copy, and paste it into the fallback box below!';
         } finally {
           spinner.classList.add('hidden');
           btnLabel.textContent = 'Fetch & Build Playlist';
