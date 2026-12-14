@@ -713,14 +713,6 @@
         const rawArtV2 = localStorage.getItem(ART_CACHE_KEY);
         if (rawArtV2) {
           artCache = JSON.parse(rawArtV2) || {};
-        } else {
-          const rawArtV1 = localStorage.getItem(LEGACY_ART_CACHE_KEY);
-          if (rawArtV1) {
-            const parsedArtV1 = JSON.parse(rawArtV1) || {};
-            Object.entries(parsedArtV1).forEach(([rank, url]) => {
-        const rawArtV3 = localStorage.getItem(ART_CACHE_KEY);
-        if (rawArtV3) {
-          artCache = JSON.parse(rawArtV3) || {};
         }
       } catch (err) {
         console.error('Failed to load state from localStorage:', err);
@@ -728,6 +720,35 @@
     }
 
     function saveArtCache() {
+      try {
+        localStorage.setItem(ART_CACHE_KEY, JSON.stringify(artCache));
+      } catch (err) {
+        console.warn('Failed to save artwork cache:', err);
+      }
+      updateArtCacheUI();
+    }
+
+    function updateArtCacheUI() {
+      const activeMeta = getActiveListMeta();
+      const total = activeMeta.albums.length || 1;
+      const cachedCount = activeMeta.albums.filter(a => {
+        const val = artCache[getArtCacheKey(activeMeta.id, a.rank)];
+        return val && val !== 'NONE';
+      }).length;
+      const pct = Math.round((cachedCount / total) * 100);
+
+      const badge = document.getElementById('artCacheCountBadge');
+      if (badge) badge.textContent = `${cachedCount} / ${activeMeta.albums.length}`;
+
+      const bar = document.getElementById('artCacheProgressBar');
+      if (bar) bar.style.width = `${pct}%`;
+
+      const headerLabel = document.getElementById('artCacheHeaderLabel');
+      if (headerLabel) {
+        headerLabel.textContent = isBatchCachingArt ? 'Caching...' : `Cache Art (${cachedCount}/${activeMeta.albums.length})`;
+      }
+    }
+
     // Apply loaded cover image into an existing card DOM slot scoped to listId:rank
     function applyCoverToDOM(cacheKey, imageUrl) {
       document.querySelectorAll(`[data-cover-key="${cacheKey}"]`).forEach(slot => {
@@ -1022,12 +1043,6 @@
       }
 
       return { title, url: sourceUrl, albums: extracted };
-    }
-        } catch (err) {
-          lastError = err;
-        }
-      }
-      throw lastError || new Error('Could not fetch page through CORS proxies');
     }
 
     function parsePitchforkHtmlDocument(htmlString, sourceUrl) {
